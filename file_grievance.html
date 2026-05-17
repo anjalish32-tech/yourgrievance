@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Grievance - Grievance Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* Info Cards Section */
+        .info-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #667eea;
+        }
+
+        .info-card h3 {
+            color: #333;
+            font-size: 1em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-row value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .coordinator-card {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e9ff 100%);
+            border-left: 4px solid #667eea;
+            grid-column: 1 / -1;
+        }
+
+        .coordinator-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .coordinator-info {
+            flex: 1;
+        }
+
+        .coordinator-name {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .coordinator-status {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .form-card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .category-description {
+            background: #f9f9f9;
+            padding: 12px;
+            border-left: 3px solid #667eea;
+            border-radius: 3px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #f5c6cb;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #c3e6cb;
+        }
+
+        /* Process Timeline */
+        .process-timeline {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .process-timeline h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ddd;
+            z-index: 1;
+        }
+
+        .timeline-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-dot {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+        }
+
+        .timeline-step.active .timeline-dot {
+            background: #667eea;
+        }
+
+        .timeline-label {
+            font-size: 0.8em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar h1 {
+                font-size: 1.3em;
+            }
+
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+
+            .coordinator-display {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .timeline {
+                flex-direction: column;
+            }
+
+            .timeline::before {
+                left: 20px;
+                top: 0;
+                bottom: 0;
+                height: auto;
+                width: 2px;
+            }
+
+            .timeline-step {
+                text-align: left;
+                margin-bottom: 20px;
+            }
+
+            .timeline-dot {
+                margin: 0 0 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📋 Student Grievance Portal</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('student_dashboard') }}">← Dashboard</a> / File Grievance
+        </div>
+
+        <div class="page-header">
+            <h1>Submit Your Grievance</h1>
+            <p>We're here to help. Please provide detailed information so we can assist you promptly.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Student & Coordinator Info Section -->
+        <div class="info-section">
+            <!-- Student Course Info Card -->
+            <div class="info-card">
+                <h3>🎓 Your Academic Profile</h3>
+                <div class="info-card-content">
+                    <div class="info-row">
+                        <label>Course:</label>
+                        <value>{{ student.course or 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Specialization:</label>
+                        <value>{{ student.course_specialization.split('-')[0] if student.course_specialization else 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Track/Stream:</label>
+                        <value>{{ student.course_specialization.split('-')[1] if '-' in (student.course_specialization or '') else 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Group:</label>
+                        <value>{{ student.group or 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Department:</label>
+                        <value>{{ student.department or 'Not specified' }}</value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Personal Info Card -->
+            <div class="info-card">
+                <h3>👤 Your Details</h3>
+                <div class="info-card-content">
+                    <div class="info-row">
+                        <label>Name:</label>
+                        <value>{{ student.name or 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Student ID:</label>
+                        <value>{{ student.student_id or 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Email:</label>
+                        <value style="word-break: break-all;">{{ student.email or 'Not specified' }}</value>
+                    </div>
+                    <div class="info-row">
+                        <label>Semester:</label>
+                        <value>{{ student.semester or 'Not specified' }}</value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coordinator Assignment Card -->
+            <div class="info-card coordinator-card">
+                <h3>📌 Your Assigned Coordinator</h3>
+                <div class="coordinator-display">
+                    <div class="coordinator-info">
+                        {% if student.assigned_coordinator_name %}
+                            <p style="color: #666; margin-bottom: 5px;">Your grievance will be handled by:</p>
+                            <div class="coordinator-name">{{ student.assigned_coordinator_name }}</div>
+                            <span class="coordinator-status">✓ Assigned</span>
+                        {% else %}
+                            <p style="color: #666;">Coordinator will be assigned upon grievance submission</p>
+                            <div class="coordinator-name" style="color: #999;">Pending Assignment</div>
+                            <span style="display: inline-block; background: #ff9800; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 600;">Auto-Assign</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form Card -->
+        <div class="form-card">
+            <h2>📝 Grievance Details</h2>
+
+            <form method="POST" id="grievanceForm">
+                <!-- Title Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Basic Information</div>
+                    <div class="form-group">
+                        <label for="title">Grievance Title *</label>
+                        <input type="text" id="title" name="title" placeholder="e.g., Library book issue, Fee payment problem, Class schedule conflict" required>
+                        <div class="help-text">💡 Keep it brief and specific. This will help us quickly understand your issue.</div>
+                    </div>
+                </div>
+
+                <!-- Category Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Choose Category</div>
+                    <div class="form-group">
+                        <label for="category">Grievance Category *</label>
+                        <select id="category" name="category" required onchange="updateCategoryDescription()">
+                            <option value="">-- Select Category --</option>
+                            <option value="fees">💳 Fees Related</option>
+                            <option value="campus">🏢 Campus/Infrastructure</option>
+                            <option value="faculty">👨‍🏫 Faculty Related</option>
+                            <option value="hostel">🏠 Hostel Related</option>
+                            <option value="cafeteria">🍽️ Cafeteria/Food</option>
+                            <option value="management">📊 College Management</option>
+                            <option value="other">❓ Other</option>
+                        </select>
+                        <div id="categoryDesc" class="category-description" style="display:none; margin-top: 10px;"></div>
+                    </div>
+                </div>
+
+                <!-- Priority Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Set Priority Level</div>
+                    <div class="two-columns">
+                        <div class="form-group">
+                            <label for="priority">Priority Level *</label>
+                            <select id="priority" name="priority" required onchange="updatePriorityDescription()">
+                                <option value="low">🟢 Low - General inquiry or minor issue</option>
+                                <option value="medium" selected>🟡 Medium - Regular issue that needs attention</option>
+                                <option value="high">🔴 High - Urgent issue affecting studies/life</option>
+                            </select>
+                            <div id="priorityDesc" class="category-description" style="margin-top: 10px;">Regular issues will be addressed in order. Estimated resolution: 5-7 working days</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description Section -->
+                <div class="form-section">
+                    <div class="form-section-title">Detailed Description</div>
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" name="description" placeholder="Please provide detailed information:&#10;- What is the issue?&#10;- When did it occur?&#10;- Who is involved (if applicable)?&#10;- What actions have you already taken?&#10;- Any supporting documents or evidence?" required oninput="updateCharCount()"></textarea>
+                        <div class="help-text" style="display: flex; justify-content: space-between; margin-top: 10px;">
+                            <span>✏️ Include dates, names, and specific details</span>
+                            <span>Characters: <span id="charCount">0</span>/1000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">✓ Submit Grievance</button>
+                    <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+
+            <!-- Process Timeline -->
+            <div class="process-timeline">
+                <h4>📋 What Happens After You Submit?</h4>
+                <div class="timeline">
+                    <div class="timeline-step active">
+                        <div class="timeline-dot">1</div>
+                        <div class="timeline-label">Submit</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-dot">2</div>
+                        <div class="timeline-label">Assigned</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-dot">3</div>
+                        <div class="timeline-label">Processing</div>
+                    </div>
+                    <div class="timeline-step">
+                        <div class="timeline-dot">4</div>
+                        <div class="timeline-label">Resolved</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; border-radius: 5px; margin-top: 20px;">
+                <h4 style="color: #856404; margin-bottom: 10px;">📌 Important Guidelines</h4>
+                <ul style="margin-left: 20px; color: #856404; font-size: 0.9em;">
+                    <li>Be honest and factual in your complaint</li>
+                    <li>Provide as much detail as possible for faster resolution</li>
+                    <li>Attach any supporting documents if applicable</li>
+                    <li>Your grievance will be treated confidentially</li>
+                    <li>You will receive updates on your grievance status via email</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categoryDescriptions = {
+            'fees': '💳 Fee payments, refunds, fee structure issues, scholarship problems',
+            'campus': '🏢 Building/classroom issues, parking, washrooms, safety concerns, cleanliness',
+            'faculty': '👨‍🏫 Faculty conduct, teaching quality, marking issues, availability concerns',
+            'hostel': '🏠 Hostel accommodation, mess food quality, room maintenance, hostel rules',
+            'cafeteria': '🍽️ Canteen food quality, pricing, hygiene, menu issues',
+            'management': '📊 Administrative issues, policies, event management, general college matters',
+            'other': '❓ Any other grievance not covered above'
+        };
+
+        function updateCategoryDescription() {
+            const category = document.getElementById('category').value;
+            const descDiv = document.getElementById('categoryDesc');
+            if (category && categoryDescriptions[category]) {
+                descDiv.textContent = categoryDescriptions[category];
+                descDiv.style.display = 'block';
+            } else {
+                descDiv.style.display = 'none';
+            }
+        }
+
+        function updatePriorityDescription() {
+            const priority = document.getElementById('priority').value;
+            const descDiv = document.getElementById('priorityDesc');
+            const estimations = {
+                'low': '🟢 Low: General inquiry. Estimated resolution: 7-10 working days',
+                'medium': '🟡 Medium: Regular issue. Estimated resolution: 5-7 working days',
+                'high': '🔴 High: Urgent issue. Will be prioritized. Estimated resolution: 2-3 working days'
+            };
+            descDiv.textContent = estimations[priority] || '';
+        }
+
+        function updateCharCount() {
+            const count = document.getElementById('description').value.length;
+            document.getElementById('charCount').textContent = Math.min(count, 1000);
+        }
+
+        // Form validation before submit
+        document.getElementById('grievanceForm').addEventListener('submit', function(e) {
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            
+            if (title.length < 5) {
+                e.preventDefault();
+                alert('Title must be at least 5 characters long');
+                return;
+            }
+            
+            if (description.length < 20) {
+                e.preventDefault();
+                alert('Description must be at least 20 characters long');
+                return;
+            }
+        });
+    </script>
+</body>
+</html>

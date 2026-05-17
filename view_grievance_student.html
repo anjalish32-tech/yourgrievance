@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Grievance - Student Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .detail-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .detail-header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .detail-header h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-assigned {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-forwarded {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-right: 8px;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .description-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .responses-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .response-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 3px solid #667eea;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .response-faculty {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .response-time {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .response-message {
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📋 Student Grievance Portal</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('student_dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+        <div class="detail-card">
+            <div class="detail-header">
+                <h2>{{ grievance.title }}</h2>
+                <div style="margin-top: 15px;">
+                    <span class="status-badge status-{{ grievance.status }}">{{ grievance.status.upper() }}</span>
+                    <span class="category-badge">{{ grievance.category }}</span>
+                    <span class="category-badge">Priority: {{ grievance.priority }}</span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3>Grievance Details</h3>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Grievance ID</div>
+                    <div class="detail-value">#{{ grievance.id }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Filed On</div>
+                    <div class="detail-value">{{ grievance.created_at.strftime('%d %B %Y, %I:%M %p') }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">{{ grievance.department }}</div>
+                </div>
+
+                {% if grievance.resolved_at %}
+                <div class="detail-row">
+                    <div class="detail-label">Resolved On</div>
+                    <div class="detail-value">{{ grievance.resolved_at.strftime('%d %B %Y, %I:%M %p') }}</div>
+                </div>
+                {% endif %}
+
+                <div class="detail-row">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">
+                        <div class="description-box">{{ grievance.description }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if grievance.faculty %}
+            <div class="detail-section">
+                <h3>Assigned To</h3>
+                
+                <div class="detail-row">
+                    <div class="detail-label">Faculty Name</div>
+                    <div class="detail-value">{{ grievance.faculty.name }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Designation</div>
+                    <div class="detail-value">{{ grievance.faculty.designation }}</div>
+                </div>
+
+                <div class="detail-row">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value">{{ grievance.faculty.department }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if grievance.responses %}
+            <div class="detail-section">
+                <h3>Updates & Responses</h3>
+                <div class="responses-section">
+                    {% for response in grievance.responses %}
+                    <div class="response-item">
+                        <div class="response-header">
+                            <span class="response-faculty">{{ response.faculty.name }}</span>
+                            <span class="response-time">{{ response.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                        </div>
+                        {% if response.status_update %}
+                        <div style="margin-bottom: 10px;">
+                            <span class="status-badge status-{{ response.status_update }}">{{ response.status_update.upper() }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="response-message">{{ response.message }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

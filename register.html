@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Student Grievance Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Account</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="role">Register As</label>
+                <select id="role" name="role" onchange="switchForm()" required>
+                    <option value="">-- Select --</option>
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="HOD">HOD</option>
+                    <option value="Director">Director</option>
+                    <option value="Chairman">Chairman</option>
+                </select>
+            </div>
+
+            <!-- Common Fields -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="your@gmail.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm password" required>
+            </div>
+
+            <!-- Student Form -->
+            <div id="student-form" class="form-section">
+                <h3>Student Information</h3>
+                <div class="form-group">
+                    <label for="student_id">Student ID</label>
+                    <input type="text" id="student_id" name="student_id" placeholder="e.g., CS2021001">
+                </div>
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" name="department">
+                        <option value="">-- Select --</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Electrical">Electrical</option>
+                    </select>
+                </div>
+                <div class="two-columns">
+                    <div class="form-group">
+                        <label for="course">Course Type</label>
+                        <select id="course" name="course" onchange="updateSpecializations()">
+                            <option value="">-- Select --</option>
+                            <option value="B.Tech">B.Tech</option>
+                            <option value="M.Tech">M.Tech</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BBA">BBA</option>
+                            <option value="MCA">MCA</option>
+                            <option value="Diploma">Diploma</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="course_specialization">Specialization</label>
+                        <select id="course_specialization" name="course_specialization" onchange="updateTracks()">
+                            <option value="">-- Select Course First --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="two-columns">
+                    <div class="form-group">
+                        <label for="track">Track/Stream</label>
+                        <select id="track" name="track" onchange="updateSpecializationDisplay()">
+                            <option value="">-- Select Specialization First --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="group">Group</label>
+                        <select id="group" name="group">
+                            <option value="">-- Select --</option>
+                            <option value="Group 1">Group 1</option>
+                            <option value="Group 2">Group 2</option>
+                            
+                             
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+                    <select id="semester" name="semester">
+                        <option value="">-- Select --</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Faculty Form -->
+            <div id="faculty-form" class="form-section">
+                <h3>Faculty Information</h3>
+                <div class="form-group">
+                    <label for="employee_id">Employee ID</label>
+                    <input type="text" id="employee_id" name="employee_id" placeholder="e.g., CS2001">
+                </div>
+                <div class="form-group">
+                    <label for="faculty_name">Full Name</label>
+                    <input type="text" id="faculty_name" name="name" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="faculty_department">Department</label>
+                    <select id="faculty_department" name="department">
+                        <option value="">-- Select --</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Electrical">Electrical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="designation">Designation</label>
+                    <select id="designation" name="designation">
+                        <option value="">-- Select --</option>
+                        <option value="Coordinator">Course Coordinator</option>
+                        <option value="HOD">Head of Department</option>
+                        <option value="Faculty">Faculty</option>
+                        
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Register</button>
+            </div>
+
+            <div class="login-link">
+                Already have an account? <a href="{{ url_for('login') }}">Login here</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function updateSpecializations() {
+            const course = document.getElementById('course').value;
+            const specSelect = document.getElementById('course_specialization');
+            const trackSelect = document.getElementById('track');
+            
+            // Clear dependent dropdowns
+            specSelect.innerHTML = '<option value="">-- Select Specialization --</option>';
+            trackSelect.innerHTML = '<option value="">-- Select Specialization First --</option>';
+            
+            if (!course) return;
+
+            // Fetch specializations from API
+            fetch(`/api/get-specializations?course=${encodeURIComponent(course)}`)
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(data => {
+                    specSelect.innerHTML = '<option value="">-- Select Specialization --</option>';
+                    data.forEach(spec => {
+                        let option = document.createElement('option');
+                        option.value = spec;
+                        option.text = spec;
+                        specSelect.appendChild(option);
+                    });
+                })
+                .catch(err => console.error('Error fetching specializations:', err));
+        }
+
+        function updateTracks() {
+            const course = document.getElementById('course').value;
+            const specialization = document.getElementById('course_specialization').value;
+            const trackSelect = document.getElementById('track');
+            
+            trackSelect.innerHTML = '<option value="">-- Select Track --</option>';
+            
+            if (!course || !specialization) return;
+
+            // Fetch tracks from API
+            fetch(`/api/get-tracks?course=${encodeURIComponent(course)}&specialization=${encodeURIComponent(specialization)}`)
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(data => {
+                    trackSelect.innerHTML = '<option value="">-- Select Track --</option>';
+                    data.forEach(track => {
+                        let option = document.createElement('option');
+                        option.value = track;
+                        option.text = track;
+                        trackSelect.appendChild(option);
+                    });
+                })
+                .catch(err => console.error('Error fetching tracks:', err));
+        }
+
+        function switchForm() {
+            const role = document.getElementById('role').value;
+            const studentForm = document.getElementById('student-form');
+            const facultyForm = document.getElementById('faculty-form');
+
+            studentForm.classList.remove('active');
+            facultyForm.classList.remove('active');
+
+            if (role === 'student') {
+                studentForm.classList.add('active');
+            } else if (role === 'faculty') {
+                facultyForm.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

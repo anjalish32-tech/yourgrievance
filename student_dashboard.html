@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Grievance Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .welcome-section h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .actions {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .actions h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .add-grievance-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .add-grievance-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .grievances-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .grievances-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .grievance-item {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .grievance-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .grievance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .grievance-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .grievance-title:hover {
+            text-decoration: underline;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-assigned {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-forwarded {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        .grievance-meta {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state img {
+            max-width: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📋 Student Grievance Portal</h1>
+        <div class="navbar-right">
+            <div class="user-info">
+                <span>👤 {{ student.name }} ({{ student.student_id }})</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h2>Welcome, {{ student.name }}!</h2>
+            <p>{{ student.department }} | {{ student.course }} - Semester {{ student.semester }}</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Total Grievances</p>
+                <h3>{{ stats.total }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Pending</p>
+                <h3>{{ stats.pending }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Assigned</p>
+                <h3>{{ stats.assigned }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Resolved</p>
+                <h3>{{ stats.resolved }}</h3>
+            </div>
+            <div class="stat-card">
+                <p>Forwarded</p>
+                <h3>{{ stats.forwarded }}</h3>
+            </div>
+        </div>
+
+        <div class="actions">
+            <h3>Quick Actions</h3>
+            <a href="{{ url_for('file_grievance') }}" class="add-grievance-btn">+ File New Grievance</a>
+        </div>
+
+        <div class="grievances-section">
+            <h3>Your Grievances</h3>
+            
+            {% if grievances %}
+                {% for grievance in grievances %}
+                <div class="grievance-item">
+                    <div class="grievance-header">
+                        <div>
+                            <a href="{{ url_for('view_grievance_student', grievance_id=grievance.id) }}" style="text-decoration: none; color: inherit;">
+                                <div class="grievance-title">{{ grievance.title }}</div>
+                            </a>
+                            <div style="margin-top: 8px;">
+                                <span class="category-badge">{{ grievance.category }}</span>
+                                <span class="category-badge">Priority: {{ grievance.priority }}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="status-badge status-{{ grievance.status }}">{{ grievance.status.upper() }}</span>
+                            {% if grievance.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('delete_grievance', grievance_id=grievance.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this grievance?')">
+                                <button type="submit" class="delete-btn" title="Delete Grievance">🗑️</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{{ url_for('view_grievance_student', grievance_id=grievance.id) }}" style="text-decoration: none; color: inherit;">
+                        <p style="color: #666; margin: 10px 0;">{{ grievance.description[:100] }}...</p>
+                        <div class="grievance-meta">
+                            <strong>Filed:</strong> {{ grievance.created_at.strftime('%d-%m-%Y') }}
+                            {% if grievance.faculty %}
+                            | <strong>Assigned to:</strong> {{ grievance.faculty.name }}
+                            {% endif %}
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <p>No grievances filed yet.</p>
+                <p><a href="{{ url_for('file_grievance') }}" class="add-grievance-btn" style="margin-top: 20px;">File Your First Grievance</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

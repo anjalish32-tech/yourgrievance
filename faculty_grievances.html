@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Grievances - Faculty Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .grievances-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .grievances-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .grievance-item {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .grievance-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .grievance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .grievance-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        .grievance-meta {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .assign-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.85em;
+            transition: transform 0.2s;
+        }
+
+        .assign-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📋 Faculty Portal - Grievances for Assignment</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <a href="{{ url_for('faculty_dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+        <div class="grievances-section">
+            <h3>Pending Grievances in Your Department</h3>
+            
+            {% if grievances %}
+                {% for grievance in grievances %}
+                <div class="grievance-item">
+                    <div class="grievance-header">
+                        <div>
+                            <div class="grievance-title">{{ grievance.title }}</div>
+                            <div style="margin-top: 8px;">
+                                <span class="category-badge">{{ grievance.category }}</span>
+                                <span class="category-badge">Priority: {{ grievance.priority }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin: 10px 0;">{{ grievance.description[:100] }}...</p>
+                    <div class="grievance-meta">
+                        <strong>Student:</strong> {{ grievance.student.name }} | 
+                        <strong>Filed:</strong> {{ grievance.created_at.strftime('%d-%m-%Y') }}
+                    </div>
+                    <form method="POST" action="{{ url_for('assign_grievance', grievance_id=grievance.id) }}" style="margin-top: 15px;">
+                        <button type="submit" class="assign-btn">Assign to me</button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <p>No pending grievances available for assignment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
